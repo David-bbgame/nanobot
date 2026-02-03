@@ -18,22 +18,24 @@ class LiteLLMProvider(LLMProvider):
     """
     
     def __init__(
-        self, 
-        api_key: str | None = None, 
+        self,
+        api_key: str | None = None,
         api_base: str | None = None,
-        default_model: str = "anthropic/claude-opus-4-5"
+        default_model: str = "anthropic/claude-opus-4-5",
+        provider: str | None = None,
     ):
         super().__init__(api_key, api_base)
         self.default_model = default_model
-        
+        self._provider = (provider or "").lower()
+
         # Detect OpenRouter by api_key prefix or explicit api_base
         self.is_openrouter = (
             (api_key and api_key.startswith("sk-or-")) or
-            (api_base and "openrouter" in api_base)
-        )
-        
-        # Track if using custom endpoint (vLLM, etc.)
-        self.is_vllm = bool(api_base) and not self.is_openrouter
+            (api_base and "openrouter" in (api_base or ""))
+        ) or self._provider == "openrouter"
+
+        # 仅当明确使用 vLLM 提供商时才加 hosted_vllm 前缀，避免 Minimax/OpenRouter 等被误判
+        self.is_vllm = self._provider == "vllm"
         
         # Configure LiteLLM based on provider
         if api_key:
@@ -110,7 +112,10 @@ class LiteLLMProvider(LLMProvider):
             "temperature": temperature,
         }
         
-        # Pass api_base directly for custom endpoints (vLLM, etc.)
+        # 显式传入 api_key，确保 Authorization 头被设置（托管 vLLM 等必须）
+        if self.api_key:
+            kwargs["api_key"] = self.api_key
+        
         if self.api_base:
             kwargs["api_base"] = self.api_base
         

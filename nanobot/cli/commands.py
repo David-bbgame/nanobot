@@ -190,7 +190,8 @@ def gateway(
     provider = LiteLLMProvider(
         api_key=api_key,
         api_base=api_base,
-        default_model=config.agents.defaults.model
+        default_model=config.agents.defaults.model,
+        provider=config.get_llm_provider(),
     )
     
     # Create agent
@@ -298,7 +299,8 @@ def agent(
     provider = LiteLLMProvider(
         api_key=api_key,
         api_base=api_base,
-        default_model=config.agents.defaults.model
+        default_model=config.agents.defaults.model,
+        provider=config.get_llm_provider(),
     )
     
     agent_loop = AgentLoop(
@@ -354,13 +356,25 @@ def channels_status():
     table = Table(title="Channel Status")
     table.add_column("Channel", style="cyan")
     table.add_column("Enabled", style="green")
-    table.add_column("Bridge URL", style="yellow")
+    table.add_column("Info", style="yellow")
     
     wa = config.channels.whatsapp
     table.add_row(
         "WhatsApp",
         "✓" if wa.enabled else "✗",
-        wa.bridge_url
+        wa.bridge_url,
+    )
+    tg = config.channels.telegram
+    table.add_row(
+        "Telegram",
+        "✓" if tg.enabled else "✗",
+        "token set" if tg.token else "—",
+    )
+    fs = config.channels.feishu
+    table.add_row(
+        "Feishu",
+        "✓" if fs.enabled else "✗",
+        f"webhook port {fs.webhook_port}" if fs.enabled else "—",
     )
     
     console.print(table)
