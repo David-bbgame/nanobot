@@ -168,6 +168,7 @@ Talk to your nanobot through Telegram or WhatsApp — anytime, anywhere.
 | Channel | Setup |
 |---------|-------|
 | **Telegram** | Easy (just a token) |
+| **Feishu (飞书)** | Medium (app + event URL) |
 | **WhatsApp** | Medium (scan QR) |
 
 <details>
@@ -239,6 +240,57 @@ nanobot gateway
 
 </details>
 
+<details>
+<summary><b>Feishu (飞书)</b></summary>
+
+Use [Feishu Open Platform](https://open.feishu.cn/document/server-side-sdk/python--sdk/preparations-before-development) to receive and send messages.
+
+**1. Create an app**
+- Go to [Feishu Open Platform](https://open.feishu.cn/app) → Create app → Get **App ID** and **App Secret**
+- In **Events & Callbacks**, choose **Receive events using long connection** (推荐，无需公网) or “Send to developer server” (webhook，需公网 URL)
+- Add event **im.message.receive_v1** (接收消息)
+- Copy **Verification Token** (webhook 模式必填)
+
+**2. Install (长连接模式)**
+
+```bash
+pip install nanobot-ai[feishu]
+# 或
+pip install lark-oapi
+```
+
+**3. Configure**
+
+```json
+{
+  "channels": {
+    "feishu": {
+      "enabled": true,
+      "appId": "YOUR_APP_ID",
+      "appSecret": "YOUR_APP_SECRET",
+      "verificationToken": "YOUR_VERIFICATION_TOKEN",
+      "eventMode": "long_connection",
+      "allowFrom": [],
+      "webhookPort": 8080
+    }
+  }
+}
+```
+
+- **eventMode**: `long_connection` (default, 长连接，无需公网) or `webhook` (需公网 URL)
+- **webhookPort**: only used when `eventMode` is `webhook`
+- **allowFrom**: list of Feishu `open_id`; leave empty to allow all
+
+**4. Run**
+
+```bash
+nanobot gateway
+```
+
+If using long connection, Feishu console must have “使用长连接接收事件” selected and the gateway must be running when you save. If using webhook, set Request URL to your public URL (e.g. `https://xxx/feishu/event`).
+
+</details>
+
 ## ⚙️ Configuration
 
 <details>
@@ -261,6 +313,15 @@ nanobot gateway
       "enabled": true,
       "token": "123456:ABC...",
       "allowFrom": ["123456789"]
+    },
+    "feishu": {
+      "enabled": false,
+      "appId": "",
+      "appSecret": "",
+      "verificationToken": "",
+      "eventMode": "long_connection",
+      "webhookPort": 8080,
+      "allowFrom": []
     },
     "whatsapp": {
       "enabled": false
