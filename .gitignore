@@ -1,5 +1,6 @@
 .assets
 .env
+.venv/
 *.pyc
 dist/
 build/
